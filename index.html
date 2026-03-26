@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sebuah Rencana — Untuk Kamu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #faf6f0;
+    --warm-white: #fffdf9;
+    --ink: #1a1410;
+    --ink-light: #4a3f35;
+    --ink-muted: #8a7d72;
+    --gold: #b8860b;
+    --gold-light: #d4a843;
+    --blush: #e8c9b0;
+    --rust: #c0622a;
+    --green-deep: #2d5016;
+    --border: rgba(184, 134, 11, 0.2);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* COVER */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    background: radial-gradient(ellipse at 30% 20%, rgba(212, 168, 67, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(192, 98, 42, 0.05) 0%, transparent 60%),
+                var(--cream);
+  }
+
+  .cover-ornament {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+
+  .cover-title em { font-style: italic; color: var(--gold); }
+
+  .cover-sub {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    max-width: 400px;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  .cover-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 2.5rem auto;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.1s forwards;
+  }
+
+  .cover-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--ink-muted);
+    opacity: 0;
+    animation: fadeUp 1s ease 1.3s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 2s forwards;
+  }
+
+  .scroll-hint span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--ink-muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* SECTIONS */
+  .section {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 6rem 2.5rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .section.visible { opacity: 1; transform: translateY(0); }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 80px;
+  }
+
+  .section-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 2rem;
+    color: var(--ink);
+  }
+
+  .section-heading em { font-style: italic; color: var(--gold); }
+
+  p {
+    font-size: 1rem;
+    color: var(--ink-light);
+    margin-bottom: 1.4rem;
+    line-height: 1.9;
+  }
+
+  p strong { color: var(--ink); font-weight: 500; }
+
+  /* LETTER */
+  .letter {
+    background: var(--warm-white);
+    border-left: 2px solid var(--gold);
+    padding: 2.5rem 2.5rem;
+    border-radius: 0 8px 8px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .letter::before {
+    content: '\275D';
+    position: absolute;
+    top: -0.5rem;
+    left: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    color: var(--gold);
+    opacity: 0.1;
+    line-height: 1;
+  }
+
+  .letter p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--ink);
+    line-height: 1.95;
+    margin-bottom: 1.2rem;
+  }
+
+  .letter-sign {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-top: 1.5rem;
+  }
+
+  /* HIGHLIGHT BOX */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(192,98,42,0.06) 0%, rgba(184,134,11,0.06) 100%);
+    border: 1px solid rgba(184,134,11,0.2);
+    border-radius: 12px;
+    padding: 2rem 2rem;
+    margin: 2rem 0;
+    text-align: center;
+  }
+
+  .highlight-box .emoji { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+
+  .highlight-box p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 2rem; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), var(--blush), transparent);
+  }
+
+  .timeline-item { position: relative; margin-bottom: 3rem; padding-left: 1.5rem; }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.35rem;
+    top: 0.45rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
+  }
+
+  .timeline-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .timeline-event {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-desc {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  /* CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 560px) { .card-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.8rem 1.5rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(184, 134, 11, 0.08);
+  }
+
+  .card-icon { font-size: 1.5rem; margin-bottom: 1rem; display: block; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
+  .card-text { font-size: 0.82rem; color: var(--ink-muted); line-height: 1.65; margin: 0; }
+
+  /* SYNERGY SECTION */
+  .synergy {
+    background: var(--warm-white);
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    border: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  .synergy-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .synergy-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .synergy-col {
+    flex: 1;
+    text-align: center;
+  }
+
+  .synergy-col .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--ink-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .synergy-col .value {
+    font-size: 0.88rem;
+    color: var(--ink-light);
+    line-height: 1.5;
+  }
+
+  .synergy-plus {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    opacity: 0.5;
+    padding-top: 0.8rem;
+  }
+
+  /* VISA SECTION */
+  .visa-box {
+    background: linear-gradient(135deg, var(--green-deep) 0%, #3d6b20 100%);
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    color: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .visa-box::before {
+    content: '\1F1E9\1F1EA';
+    position: absolute;
+    right: 1.5rem;
+    top: 1.5rem;
+    font-size: 3rem;
+    opacity: 0.2;
+  }
+
+  .visa-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 1.2rem;
+    color: #d4e8b0;
+  }
+
+  .visa-box p { color: rgba(250, 246, 240, 0.85); font-size: 0.88rem; margin-bottom: 1rem; }
+
+  .visa-req { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1.2rem; }
+
+  .visa-req-item { display: flex; gap: 0.8rem; align-items: flex-start; }
+
+  .visa-req-item span:first-child {
+    font-size: 0.75rem;
+    background: rgba(212, 232, 176, 0.2);
+    border: 1px solid rgba(212, 232, 176, 0.3);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    white-space: nowrap;
+    color: #d4e8b0;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+    margin-top: 0.1rem;
+  }
+
+  .visa-req-item span:last-child { font-size: 0.85rem; color: rgba(250, 246, 240, 0.85); line-height: 1.6; }
+
+  /* NOTE BOX */
+  .note-box {
+    background: rgba(184, 134, 11, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .note-box p { font-size: 0.85rem; color: var(--ink-muted); margin: 0; font-style: italic; }
+  .note-box strong { color: var(--gold) !important; }
+
+  /* DIVIDERS */
+  .page-divider {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .page-divider::before, .page-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .page-divider-icon { font-size: 0.8rem; color: var(--gold); opacity: 0.6; }
+
+  /* CLOSING */
+  .closing {
+    text-align: center;
+    padding: 6rem 2rem 8rem;
+    background: radial-gradient(ellipse at center, rgba(212, 168, 67, 0.06) 0%, transparent 70%);
+  }
+
+  .closing-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    color: var(--ink);
+    max-width: 520px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+
+  .closing-sub { font-size: 0.85rem; color: var(--ink-muted); letter-spacing: 0.08em; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-ornament">Sebuah Rencana yang Ingin Aku Ceritakan</div>
+  <h1 class="cover-title">Untuk <em>Kamu</em>,<br>yang sudah tahu<br>mau ke mana.</h1>
+  <div class="cover-divider"></div>
+  <p class="cover-sub">Kamu punya arah yang jelas. Aku ingin memastikan arahku bisa berjalan berdampingan dengan arahmu — bukan menabraknya.</p>
+  <div class="cover-date">2026 · Dengan Sepenuh Hati</div>
+
+  <div class="scroll-hint">
+    <span>Baca lebih lanjut</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- OPENING LETTER -->
+<section class="section">
+  <div class="section-label">Pembuka</div>
+  <h2 class="section-heading">Izinkan aku<br>berbicara <em>jujur.</em></h2>
+
+  <div class="letter">
+    <p>Kamu belajar Sastra Jerman — bahasa, budaya, dan cara berpikir sebuah bangsa yang kamu pilih sendiri untuk dipahami. Itu bukan kebetulan. Itu adalah orang yang tahu persis apa yang dia mau.</p>
+    <p>Kamu ingin pergi ke Jerman, bekerja di dunia bakery, belajar langsung dari sumbernya — lalu pulang dan membangun tokomu sendiri di Indonesia. Aku kagum, sungguh. Itu bukan sekadar mimpi, itu rencana hidup yang matang dan berani.</p>
+    <p>Yang ingin aku sampaikan hari ini juga sederhana: aku serius. Dan aku ingin menunjukkan bahwa rencanaku bisa berjalan <em>berdampingan</em> dengan rencanamu — bukan menghalanginya, bukan memintamu mengorbankan apapun.</p>
+    <p>Baca sampai selesai, ya.</p>
+    <div class="letter-sign">— Dengan niat tulus</div>
+  </div>
+</section>
+
+<div class="page-divider"><span class="page-divider-icon">&#9670;</span></div>
+
+<!-- ABOUT ME -->
+<section class="section">
+  <div class="section-label">Tentang Aku Saat Ini</div>
+  <h2 class="section-heading">Di mana aku <em>sekarang,</em><br>dan mengapa ini masuk akal.</h2>
+
+  <p>Aku seorang <strong>mechanical & machine engineer.</strong> Dan aku sedang bertransisi ke dunia <strong>software development dan pemrograman.</strong></p>
+
+  <p>Mungkin terdengar jauh — tapi justru tidak. Seorang engineer sudah terlatih membaca logika sistem yang kompleks, memecahkan masalah secara terstruktur, dan berpikir dalam kerangka sebab-akibat. Itu persis fondasi yang dibutuhkan untuk jadi programmer yang baik. Aku tidak memulai dari nol — aku memulai dengan bekal.</p>
+
+  <p>Dan satu hal yang membuat profesi ini istimewa: <strong>programmer bisa bekerja dari mana saja di dunia.</strong> Dari Bandung, dari Jakarta — atau dari kota kecil di Bayern, Jerman, sambil kamu sibuk di bakery.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">&#9881;&#65039;</span>
+      <div class="card-title">Modal dari Engineering</div>
+      <p class="card-text">Logika mesin dan pemrograman sangat serupa. Pengalaman sebagai engineer adalah fondasi, bukan hambatan.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#128187;</span>
+      <div class="card-title">Profesi Remote</div>
+      <p class="card-text">Remote programmer bisa bekerja dari mana saja — termasuk dari Jerman, dari apartemen yang sama denganmu.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#128197;</span>
+      <div class="card-title">Timeline Realistis</div>
+      <p class="card-text">Kamu lulus sekitar 2028–2029. Itu cukup waktu bagiku untuk membangun penghasilan remote yang stabil.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#128170;</span>
+      <div class="card-title">Bukan Beban</div>
+      <p class="card-text">Aku tidak akan pergi ke Jerman untuk bergantung padamu. Aku akan pergi untuk bekerja — dari sana.</p>
+    </div>
+  </div>
+</section>
+
+<div class="page-divider"><span class="page-divider-icon">&#9670;</span></div>
+
+<!-- SYNERGY -->
+<section class="section">
+  <div class="section-label">Kenapa Ini Bisa Berhasil</div>
+  <h2 class="section-heading">Mimpi kita <em>tidak bertabrakan.</em><br>Justru saling melengkapi.</h2>
+
+  <p>Ini bukan soal siapa yang ikut siapa. Ini soal dua orang yang kebetulan punya rencana yang bisa berjalan di tempat yang sama, di waktu yang sama.</p>
+
+  <div class="synergy">
+    <div class="synergy-row">
+      <div class="synergy-col">
+        <div class="label">Kamu</div>
+        <div class="value">Bekerja di bakery Jerman, belajar langsung dari ahlinya, mengumpulkan pengalaman untuk toko sendiri</div>
+      </div>
+      <div class="synergy-plus">+</div>
+      <div class="synergy-col">
+        <div class="label">Aku</div>
+        <div class="value">Bekerja remote sebagai programmer dari Jerman, penghasilan mandiri, tidak mengganggu ritme hidupmu</div>
+      </div>
+    </div>
+    <div class="synergy-row">
+      <div class="synergy-col">
+        <div class="label">Kamu</div>
+        <div class="value">Pulang ke Indonesia, membuka toko bakery sendiri dengan ilmu dan modal dari pengalaman Jerman</div>
+      </div>
+      <div class="synergy-plus">+</div>
+      <div class="synergy-col">
+        <div class="label">Aku</div>
+        <div class="value">Tetap remote, bisa membantu urusan teknis tokomu — website, sistem kasir, manajemen digital, dan lain-lain</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <span class="emoji">&#127838;</span>
+    <p>Kamu bikin roti terbaik di kota. Aku pastikan tokonya dikenal orang. Kedengarannya seperti tim yang bagus.</p>
+  </div>
+</section>
+
+<div class="page-divider"><span class="page-divider-icon">&#9670;</span></div>
+
+<!-- ROADMAP -->
+<section class="section">
+  <div class="section-label">Rencana Konkret</div>
+  <h2 class="section-heading">Peta jalan <em>kita,</em><br>jika kamu mau.</h2>
+
+  <p>Ini bukan rencana yang terburu-buru. Justru karena kita masih di awal, kita punya waktu yang cukup untuk mempersiapkan segalanya dengan benar.</p>
+
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-year">2026 — Sekarang</div>
+      <div class="timeline-event">Membangun Fondasi, Bersama-sama Tumbuh</div>
+      <p class="timeline-desc">Kamu masih di semester tengah kuliah, aku fokus belajar programming secara intensif. Ini juga waktu kita untuk saling mengenal lebih dalam — tanpa terburu-buru, tanpa tekanan.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-year">2027</div>
+      <div class="timeline-event">Aku Mulai Dapat Penghasilan Remote</div>
+      <p class="timeline-desc">Target: setahun ke depan aku sudah bisa freelance atau part-time remote. Tidak harus besar dulu — yang penting arahnya benar dan konsisten tumbuh.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-year">2028–2029</div>
+      <div class="timeline-event">Kamu Lulus, Kita Bicara Serius</div>
+      <p class="timeline-desc">Saat kamu lulus Unpad, aku ingin penghasilan remote-ku sudah stabil. Di titik ini kita bisa duduk bersama, bicara soal masa depan, dan — jika kita sepakat — merencanakan pernikahan sebelum kamu berangkat ke Jerman.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-year">2029–2031</div>
+      <div class="timeline-event">Kamu di Jerman, Aku Ikut Secara Legal</div>
+      <p class="timeline-desc">Sebagai suami dari pemegang izin tinggal Jerman, aku berhak mengajukan Family Reunion Visa. Kamu kerja di bakery, aku kerja remote dari apartemen kita. Dua orang, dua karir, satu tempat.</p>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-year">2031 & Seterusnya</div>
+      <div class="timeline-event">Pulang, Membangun Bersama</div>
+      <p class="timeline-desc">Kamu buka tokomu. Aku bantu dari sisi teknologi dan digital. Keputusan tentang apa dan di mana kita selanjutnya — kita buat berdua, dengan duduk setara.</p>
+    </div>
+
+  </div>
+</section>
+
+<div class="page-divider"><span class="page-divider-icon">&#9670;</span></div>
+
+<!-- VISA -->
+<section class="section">
+  <div class="section-label">Fakta & Rencana</div>
+  <h2 class="section-heading">Soal Jerman —<br>aku sudah <em>pelajari.</em></h2>
+
+  <p>Mungkin ada pertanyaan di benakmu: <em>"Kalau kita menikah, apakah dia bisa benar-benar ikut ke Jerman?"</em> Aku ingin menjawab itu dengan fakta, bukan asumsi.</p>
+
+  <div class="visa-box">
+    <h3>Visa Kumpul Keluarga — Family Reunion Visa &#127465;&#127466;</h3>
+    <p>Pasangan sah dari pemegang izin tinggal Jerman — termasuk visa pelajar maupun visa kerja — berhak mengajukan visa ini. Artinya, jika kita sudah menikah sah dan kamu mendapat izin tinggal di Jerman, aku bisa ikut secara legal dan resmi.</p>
+
+    <div class="visa-req">
+      <div class="visa-req-item">
+        <span>Dokumen</span>
+        <span>Akta nikah Indonesia yang dilegalisir Kemenkumham, Kemenlu, dan Kedubes Jerman (apostille)</span>
+      </div>
+      <div class="visa-req-item">
+        <span>Bahasa</span>
+        <span>Sertifikat bahasa Jerman minimal A1 dari Goethe-Institut — aku sudah rencanakan untuk mulai belajar. Kamu bisa bantu aku, kan? &#128522;</span>
+      </div>
+      <div class="visa-req-item">
+        <span>Finansial</span>
+        <span>Bukti penghasilan yang cukup untuk berdua — penghasilan remote-ku akan memenuhi syarat ini</span>
+      </div>
+      <div class="visa-req-item">
+        <span>Akomodasi</span>
+        <span>Tempat tinggal yang memadai di Jerman untuk berdua — ini bisa direncanakan bersama</span>
+      </div>
+      <div class="visa-req-item">
+        <span>Bonus</span>
+        <span>Setelah visa disetujui, aku juga berhak bekerja di Jerman — jadi aku bukan tanggungan, tapi kontribusi nyata</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <p><strong>Catatan:</strong> Proses verifikasi visa biasanya memakan waktu 8–12 minggu. Semua ini sangat bisa diurus — asal kita sudah menikah sah secara hukum Indonesia dan dokumen lengkap. Tidak ada yang mustahil, hanya butuh persiapan yang baik.</p>
+  </div>
+</section>
+
+<div class="page-divider"><span class="page-divider-icon">&#9670;</span></div>
+
+<!-- COMMITMENT -->
+<section class="section">
+  <div class="section-label">Yang Aku Janjikan</div>
+  <h2 class="section-heading">Bukan janji <em>kosong.</em><br>Ini komitmenku.</h2>
+
+  <p>Aku tidak akan menjanjikan hal-hal yang belum ada. Tapi ada hal-hal yang bisa aku mulai janjikan hari ini:</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">&#128218;</span>
+      <div class="card-title">Belajar Bahasa Jerman</div>
+      <p class="card-text">A1 adalah syarat visa, tapi aku ingin lebih dari itu. Aku ingin bisa ngobrol dengan orang-orang di kotamu nanti.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#129309;</span>
+      <div class="card-title">Tidak Membebani</div>
+      <p class="card-text">Aku tidak akan pergi ke Jerman bergantung padamu. Aku akan pergi sebagai mitramu — secara finansial dan emosional.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#128170;</span>
+      <div class="card-title">Mendukung Mimpimu</div>
+      <p class="card-text">Toko bakery-mu adalah mimpimu, bukan mimpi kita berdua — dan itu indah. Tugasku adalah memastikan kamu bisa menggapainya.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#128483;&#65039;</span>
+      <div class="card-title">Komunikasi Terbuka</div>
+      <p class="card-text">Segala keputusan besar akan kita bicarakan bersama, setara, tanpa ada yang merasa terpaksa.</p>
+    </div>
+  </div>
+</section>
+
+<div class="page-divider"><span class="page-divider-icon">&#9670;</span></div>
+
+<!-- CLOSING -->
+<div class="closing section">
+  <div style="font-size: 2.5rem; margin-bottom: 2rem; opacity: 0.3;">&#10086;</div>
+  <p class="closing-text">Kamu sudah tahu mau ke mana. Aku hanya ingin membuktikan bahwa aku layak ikut dalam perjalanan itu.</p>
+  <div class="cover-divider"></div>
+  <p class="closing-sub">Terima kasih sudah membaca sampai di sini.</p>
+</div>
+
+<script>
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
